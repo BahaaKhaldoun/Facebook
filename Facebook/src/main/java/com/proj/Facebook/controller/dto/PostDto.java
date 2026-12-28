@@ -1,0 +1,11 @@
+package com.proj.Facebook.controller.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+@Getter
+@AllArgsConstructor
+public class PostDto {
+    String content;
+    int userId;
+}
