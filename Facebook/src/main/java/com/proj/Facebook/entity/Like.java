@@ -1,8 +1,8 @@
 package com.proj.Facebook.entity;
 
 public record Like(
-        int userId,
-        int postId
+        long userId,
+        long postId
 
 
 ) {

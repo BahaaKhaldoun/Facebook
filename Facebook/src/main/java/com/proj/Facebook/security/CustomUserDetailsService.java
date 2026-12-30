@@ -9,16 +9,18 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
-    private final SqlUserRepo repo;
 
+    private final SqlUserRepo repo;
     public CustomUserDetailsService(SqlUserRepo repo) {
         this.repo = repo;
     }
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+
         Users user = repo.getUserByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("not found"));
+
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getUsername())
                 .password(user.getPassword())

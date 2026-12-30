@@ -25,12 +25,14 @@ class FriendsUseCaseTest {
     private FriendsRepo friendsRepo;
     @Mock
     private UserRepo userRepo;
+    @Mock
+    private NotificationUseCase notificationUseCase;
 
     private FriendsUseCase friendsUseCase;
 
     @BeforeEach
     void setUp() {
-        friendsUseCase = new FriendsUseCase(friendsRepo, userRepo);
+        friendsUseCase = new FriendsUseCase(friendsRepo, userRepo, notificationUseCase);
     }
 
     private Users currentUser() {
@@ -51,22 +53,20 @@ class FriendsUseCaseTest {
 
     @Test
     void addFriendPassesCurrentUserAndReceiverIdsToRepository() {
-        UsersDto resultUser = new UsersDto(10L, "alice");
         when(userRepo.getUserByUsername("alice")).thenReturn(Optional.of(currentUser()));
-        when(friendsRepo.addFriend(10L, 20L)).thenReturn(resultUser);
+        when(friendsRepo.addFriend(10L, 20L)).thenReturn(100L);
 
-        assertThat(friendsUseCase.addFriend("alice", 20L)).isEqualTo(resultUser);
+        assertThat(friendsUseCase.addFriend("alice", 20L)).isEqualTo(100L);
 
         verify(friendsRepo).addFriend(10L, 20L);
     }
 
     @Test
     void acceptFriendRequestPassesCurrentUserAndSenderIdsToRepository() {
-        UsersDto sender = new UsersDto(20L, "bob");
         when(userRepo.getUserByUsername("alice")).thenReturn(Optional.of(currentUser()));
-        when(friendsRepo.acceptFriendRequest(10L, 20L)).thenReturn(sender);
+        when(friendsRepo.acceptFriendRequest(10L, 20L)).thenReturn(400L);
 
-        assertThat(friendsUseCase.acceptFriendRequest("alice", 20L)).isEqualTo(sender);
+        assertThat(friendsUseCase.acceptFriendRequest("alice", 20L)).isEqualTo(400L);
 
         verify(friendsRepo).acceptFriendRequest(10L, 20L);
     }

@@ -7,9 +7,9 @@ import java.util.List;
 public interface FriendsRepo {
     List<UsersDto> getFriends(long id);
 
-    UsersDto addFriend(long senderId, long receiverId);
+    long addFriend(long senderId, long receiverId);
 
-    UsersDto acceptFriendRequest(long id, long receiverId);
+    long acceptFriendRequest(long id, long receiverId);
 
     UsersDto rejectFriendRequest(long id, long receiverId);
 

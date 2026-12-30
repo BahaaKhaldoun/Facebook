@@ -93,16 +93,12 @@ class FriendsControllerTest {
     }
 
     @Test
-    void addFriendReturnsUserAndStatusOk() throws Exception {
-
-        UsersDto usersDto = new UsersDto(2L, "ali");
-
-        when(friendsUseCase.addFriend("bob", 2L)).thenReturn(usersDto);
+    void addFriendReturnsFriendRequestIdAndCreatedStatus() throws Exception {
+        when(friendsUseCase.addFriend("bob", 2L)).thenReturn(123L);
 
         mockMvc.perform(post("/friends/add/2"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath(".id").value(2))
-                .andExpect(jsonPath(".username").value("ali"));
+                .andExpect(jsonPath("$").value(123));
 
         verify(friendsUseCase).addFriend("bob", 2);
     }
@@ -123,16 +119,12 @@ class FriendsControllerTest {
     }
 
     @Test
-    void acceptFriendRequestReturnsFriendAndStatusOk() throws Exception {
-
-        UsersDto usersDto = new UsersDto(2L, "ali");
-
-        when(friendsUseCase.acceptFriendRequest("bob", 2)).thenReturn(usersDto);
+    void acceptFriendRequestReturnsFriendRequestIdAndStatusOk() throws Exception {
+        when(friendsUseCase.acceptFriendRequest("bob", 2)).thenReturn(456L);
 
         mockMvc.perform(put("/friends/accept/2"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath(".id").value(2))
-                .andExpect(jsonPath(".username").value(usersDto.username()));
+                .andExpect(jsonPath("$").value(456));
 
         verify(friendsUseCase).acceptFriendRequest("bob", 2);
     }

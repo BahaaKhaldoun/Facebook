@@ -14,52 +14,71 @@ import java.util.Optional;
 
 @Repository
 public class SqlUserRepo implements UserRepo {
-    private final JdbcTemplate jdbcTemplate;
 
+    private final JdbcTemplate jdbcTemplate;
     public SqlUserRepo(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
     public Optional<Users> getUserByUsername(String username) {
+
         String sql = """
                 SELECT *
                 FROM users
                 WHERE username=?
                 """;
+
         return jdbcTemplate.query(sql, (rs, rowNum) -> {
+
             Users newUser = new Users(rs.getInt("id"), rs.getString("username"), rs.getString("password"));
+
             return newUser;
-        }, username).stream().findFirst();
+
+            }, username).stream().findFirst();
     }
 
     public Users register(String username, String password) {
+
         KeyHolder keyHolder = new GeneratedKeyHolder();
+
         String sql = """
                 INSERT INTO users(username,password) VALUES(?,?)
                 """;
+
         jdbcTemplate.update(con -> {
+
             PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+
             ps.setString(1, username);
+
             ps.setString(2, password);
+
             return ps;
-        }, keyHolder);
+
+            }, keyHolder);
+
         return new Users((Long) keyHolder.getKeys().get("id"), username, password);
     }
 
     @Override
     public Users getUserById(long id) {
+
         String sql = """
                 SELECT *
                 FROM Users
                 WHERE id=?
                 """;
+
         return jdbcTemplate.queryForObject(sql, (rs, rowNum) -> {
+
             return new Users(rs.getInt("id"), rs.getString("username"), rs.getString("password"));
-        }, id);
+
+            }, id);
     }
 
     @Override
     public List<UsersDto> searchByUsername(String username) {
+
         String sql = """
                 SELECT id, username
                 FROM users
@@ -73,8 +92,11 @@ public class SqlUserRepo implements UserRepo {
                     LENGTH(username),
                     username
                 """;
+
         return jdbcTemplate.query(sql, (rs, rowNum) -> {
+
             return new UsersDto(rs.getInt("id"), rs.getString("username"));
-        }, "%" + username + "%", username, username + "%");
+
+            }, "%" + username + "%", username, username + "%");
     }
 }

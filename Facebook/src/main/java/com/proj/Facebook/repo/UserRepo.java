@@ -9,6 +9,7 @@ import java.util.Optional;
 
 @Repository
 public interface UserRepo {
+
     Optional<Users> getUserByUsername(String username);
 
     Users register(String username, String password);

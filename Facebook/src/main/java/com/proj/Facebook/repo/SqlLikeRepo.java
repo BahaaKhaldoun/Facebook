@@ -18,12 +18,15 @@ public class SqlLikeRepo implements LikeRepo {
 
     @Override
     public Like likePost(Like like) {
+
         try {
             String sql = """
                     INSERT INTO likes (user_id,posts_id)
                     VALUES(?,?)
                     """;
+
             jdbcTemplate.update(sql, like.userId(), like.postId());
+
             return like;
         } catch (DuplicateKeyException e) {
             throw new PostLikedException("the post is already liked");
@@ -32,11 +35,15 @@ public class SqlLikeRepo implements LikeRepo {
 
     @Override
     public List<Like> getLikes() {
+
         String sql = """
                 SELECT * FROM likes
                 """;
+
         return jdbcTemplate.query(sql, (rs, rowNum) -> {
+
             Like like = new Like(rs.getInt("user_id"), rs.getInt("posts_id"));
+
             return like;
         });
     }

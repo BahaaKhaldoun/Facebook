@@ -24,7 +24,7 @@ public class GetPostUseCaseTest {
     @Test
     void getPostUseCaseTest() {
 
-        Post post = new Post(1, "post", 2);
+        Post post = new Post(1L, "post", 2L);
 
         Mockito.when(repo.getPosts(1, 1)).thenReturn(List.of(post));
 

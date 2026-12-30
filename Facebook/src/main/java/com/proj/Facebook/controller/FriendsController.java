@@ -22,29 +22,37 @@ public class FriendsController {
 
     @GetMapping("")
     public List<UsersDto> getFriends(@AuthenticationPrincipal UserDetails currentUser) {
+
         return friendsUseCase.getFriends(currentUser.getUsername());
     }
 
     @PostMapping("/add/{receiverId}")
-    public ResponseEntity<UsersDto> addFriend(@AuthenticationPrincipal UserDetails currentUser, @PathVariable long receiverId) {
-        UsersDto userDto = friendsUseCase.addFriend(currentUser.getUsername(), receiverId);
-        return new ResponseEntity<>(userDto, HttpStatus.CREATED);
+    public ResponseEntity<Long> addFriend(@AuthenticationPrincipal UserDetails currentUser, @PathVariable long receiverId) {
+
+        long friendRequestId = friendsUseCase.addFriend(currentUser.getUsername(), receiverId);
+
+        return new ResponseEntity<>(friendRequestId, HttpStatus.CREATED);
     }
 
     @PutMapping("/accept/{senderId}")
-    public ResponseEntity<UsersDto> acceptFriendRequest(@AuthenticationPrincipal UserDetails currentUser, @PathVariable long senderId) {
-        UsersDto userDto = friendsUseCase.acceptFriendRequest(currentUser.getUsername(), senderId);
-        return new ResponseEntity<>(userDto, HttpStatus.OK);
+    public ResponseEntity<Long> acceptFriendRequest(@AuthenticationPrincipal UserDetails currentUser, @PathVariable long senderId) {
+
+        long friendRequestId = friendsUseCase.acceptFriendRequest(currentUser.getUsername(), senderId);
+
+        return new ResponseEntity<>(friendRequestId, HttpStatus.OK);
     }
 
     @PutMapping("/reject/{senderId}")
     public ResponseEntity<UsersDto> rejectFriendRequest(@AuthenticationPrincipal UserDetails currentUser, @PathVariable long senderId) {
+
         UsersDto userDto = friendsUseCase.rejectFriendRequest(currentUser.getUsername(), senderId);
+
         return new ResponseEntity<>(userDto, HttpStatus.OK);
     }
 
     @GetMapping("/search")
     public List<UsersDto> search(@RequestParam String username) {
+
         return friendsUseCase.searchByName(username);
     }
 }

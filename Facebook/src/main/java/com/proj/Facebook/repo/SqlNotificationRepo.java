@@ -17,6 +17,7 @@ public class SqlNotificationRepo implements NotificationRepo {
 
     @Override
     public List<Notification> getNotifications(long id) {
+
         String sql = """
                 SELECT id, recipient_id, actor_id, notification_type,
                        post_id, friend_request_id, is_read
@@ -24,6 +25,7 @@ public class SqlNotificationRepo implements NotificationRepo {
                 WHERE recipient_id = ?
                 ORDER BY id DESC
                 """;
+
         return jdbcTemplate.query(sql, (rs, rowNum) -> {
             return new Notification(
                     rs.getLong("id"),
@@ -38,6 +40,7 @@ public class SqlNotificationRepo implements NotificationRepo {
 
     @Override
     public int read(long notificationId, long recipientId) {
+
         String sql = """
                 UPDATE notifications
                 SET
@@ -45,15 +48,18 @@ public class SqlNotificationRepo implements NotificationRepo {
                 WHERE id = ?
                 AND recipient_id = ?
                 """;
+
         return jdbcTemplate.update(sql, notificationId, recipientId);
     }
 
     @Override
     public void save(long recipientId, long actorId, Notification.Type type, Long postId, Long friendRequestId) {
+
         String sql= """
                 INSERT INTO notifications(recipient_id,actor_id,notification_type,post_id,friend_request_id)
                 VALUES(?,?,?,?,?)
                 """;
+
         jdbcTemplate.update(sql,recipientId,actorId,type.name(),postId,friendRequestId);
     }
 }

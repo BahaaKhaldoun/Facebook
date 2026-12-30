@@ -22,12 +22,15 @@ public class NotificationController {
 
     @GetMapping("")
     ResponseEntity<List<Notification>> getNotification(@AuthenticationPrincipal UserDetails currentUser) {
+
         return new ResponseEntity<>(notificationUseCase.getNotifications(currentUser.getUsername()),HttpStatus.OK);
     }
 
     @PutMapping("/read")
     ResponseEntity<String> readNotification(@RequestParam long notificationId, @AuthenticationPrincipal UserDetails currentUser) {
+
         notificationUseCase.read(notificationId, currentUser.getUsername());
+
         return new ResponseEntity<>(HttpStatus.OK);
     }
 }

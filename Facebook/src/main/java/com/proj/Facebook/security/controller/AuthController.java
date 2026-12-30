@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
+
     private final JwtService service;
     private final AuthenticationManager authenticationManager;
     private final RegisterUseCase registerUseCase;
@@ -31,12 +32,15 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<RegisterResponse> register(@RequestBody LoginRequest request) {
+
         registerUseCase.register(request);
+
         return new ResponseEntity<>(new RegisterResponse("done"), HttpStatus.CREATED);
     }
 
     @PostMapping("/login")
     public ResponseEntity<String> login(@RequestBody LoginRequest request) {
+
         try {
             Authentication authentication =
                     authenticationManager.authenticate(
@@ -44,8 +48,11 @@ public class AuthController {
                                     request.username()
                                     , request.password())
                     );
+
             String token = service.generateToken(authentication.getName());
+
             return new ResponseEntity<>(token, HttpStatus.OK);
+
         } catch (AuthenticationException e) {
             return new ResponseEntity<>("user is not authenticated", HttpStatus.UNAUTHORIZED);
         }

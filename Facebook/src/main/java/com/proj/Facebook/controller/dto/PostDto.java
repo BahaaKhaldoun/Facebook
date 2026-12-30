@@ -7,5 +7,5 @@ import lombok.Getter;
 @AllArgsConstructor
 public class PostDto {
     String content;
-    int userId;
+    long userId;
 }

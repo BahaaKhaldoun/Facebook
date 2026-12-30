@@ -17,26 +17,42 @@ public class SqlPostRepo implements PostRepo {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    // todo use pagination **
+
     @Override
     public List<Post> getPosts(int page, int size) {
+
         int offset = page * size;
+
         String sql = """
                 SELECT * FROM posts LIMIT ? OFFSET ?
                 """;
-        return jdbcTemplate.query(sql, (rs, RowNum) ->
-                new Post(rs.getInt("id"), rs.getString("content"), rs.getInt("user_id")), size, offset
-        );
+
+        return jdbcTemplate.query(sql, (rs, RowNum) -> new Post(
+                rs.getLong("id"), rs.getString("content"), rs.getLong("user_id")), size, offset);
     }
 
     @Override
-    public void makePost(Post post) {
+    public Post getPostById(long postId) {
+        String sql = "SELECT id, content, user_id FROM posts WHERE id = ?";
+        return jdbcTemplate.queryForObject(sql,
+                (rs, rowNum) -> new Post(
+                        rs.getLong("id"), rs.getString("content"), rs.getLong("user_id")),
+                postId);
+    }
+
+    @Override
+    public Post makePost(Post post) {
+
         try {
             String sql = """
                     INSERT INTO posts(content,user_id)
                     VALUES(?,?)
                     """;
+
             jdbcTemplate.update(sql, post.getContent(), post.getUserId());
+
+            return post;
+
         } catch (IllegalArgumentException e) {
             throw new PostArgumentsException("there is an error in the arguments of the post that you are trying to update");
         }
@@ -44,6 +60,7 @@ public class SqlPostRepo implements PostRepo {
 
     @Override
     public Post updatePost(Post post) {
+
         try {
             String sql = """
                     UPDATE posts
@@ -51,9 +68,13 @@ public class SqlPostRepo implements PostRepo {
                     id=? ,content=?,user_id=?
                     WHERE id=?
                     """;
-            int id = post.getId();
+
+            long id = post.getId();
+
             jdbcTemplate.update(sql, id, post.getContent(), post.getUserId(), id);
+
             return post;
+
         } catch (NullPointerException e) {
             throw new PostNotFoundException("the post is not found in the system");
         } catch (IllegalArgumentException e) {
@@ -62,7 +83,7 @@ public class SqlPostRepo implements PostRepo {
     }
 
     @Override
-    public int deletePost(int userId, int postId) {
+    public Long deletePost(long userId, long postId) {
         try {
             String sql = """
                     DELETE FROM posts
@@ -70,12 +91,12 @@ public class SqlPostRepo implements PostRepo {
                     """;
 
             jdbcTemplate.update(sql, postId, userId);
+
             return postId;
+
         } catch (NullPointerException e) {
             throw new PostNotFoundException("the post is not found in the system");
         }
     }
-    // todo: catch generic jdbc exception and throw custom one **
-
 
 }

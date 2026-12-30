@@ -7,10 +7,12 @@ import java.util.List;
 public interface PostRepo {
     List<Post> getPosts(int page, int size);
 
-    void makePost(Post post);
+    Post getPostById(long postId);
+
+    Post makePost(Post post);
 
     Post updatePost(Post post);
 
-    int deletePost(int userId, int postId);
+    Long deletePost(long userId, long postId);
 
 }

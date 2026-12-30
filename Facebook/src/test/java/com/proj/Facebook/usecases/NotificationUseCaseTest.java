@@ -2,7 +2,7 @@ package com.proj.Facebook.usecases;
 
 import com.proj.Facebook.entity.Notification;
 import com.proj.Facebook.entity.Users;
-import com.proj.Facebook.exceptions.NotifictionNotFoundException;
+import com.proj.Facebook.exceptions.NotificationNotFoundException;
 import com.proj.Facebook.repo.NotificationRepo;
 import com.proj.Facebook.repo.UserRepo;
 import org.junit.jupiter.api.BeforeEach;
@@ -56,6 +56,6 @@ class NotificationUseCaseTest {
         when(notificationRepo.read(5L, 2L)).thenReturn(0);
 
         assertThatThrownBy(() -> notificationUseCase.read(5L, "bob"))
-                .isInstanceOf(NotifictionNotFoundException.class);
+                .isInstanceOf(NotificationNotFoundException.class);
     }
 }

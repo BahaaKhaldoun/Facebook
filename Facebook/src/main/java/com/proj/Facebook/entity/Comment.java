@@ -2,8 +2,8 @@ package com.proj.Facebook.entity;
 
 public record Comment(
         String chat,
-        int userId,
-        int post_id
+        long userId,
+        long post_id
 ) {
 
 }

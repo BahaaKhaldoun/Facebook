@@ -1,20 +1,33 @@
 package com.proj.Facebook.controller;
 
 import com.proj.Facebook.entity.Post;
+import com.proj.Facebook.controller.dto.PostDto;
 import com.proj.Facebook.security.CustomUserDetailsService;
 import com.proj.Facebook.security.jwt.JwtService;
 import com.proj.Facebook.usecases.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.method.support.HandlerMethodArgumentResolver;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -23,6 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(PostsController.class)
 @AutoConfigureMockMvc(addFilters = false)
+@Import(PostsControllerTests.PrincipalResolverConfiguration.class)
 class PostsControllerTests {
     @Autowired
     private MockMvc mockMvc;
@@ -44,28 +58,57 @@ class PostsControllerTests {
     @MockitoBean
     private CommentPostUseCase commentPostUseCase;
 
+    private UserDetails currentUser;
+
+    @BeforeEach
+    void setUpAuthentication() {
+        currentUser = User.withUsername("owner").password("pw").roles("USER").build();
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        currentUser, currentUser.getPassword(), currentUser.getAuthorities()));
+    }
+
+    @AfterEach
+    void clearAuthentication() {
+        SecurityContextHolder.clearContext();
+    }
+
+    @TestConfiguration
+    static class PrincipalResolverConfiguration implements WebMvcConfigurer {
+        @Override
+        public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
+            resolvers.add(new AuthenticationPrincipalArgumentResolver());
+        }
+    }
+
     @Test
     void createPostReturnsCreated() throws Exception {
+        PostDto response = new PostDto("post", 1);
+        when(createPostUseCase.execute(argThat(post -> post.getContent().equals("post")), eq(currentUser)))
+                .thenReturn(response);
+
         mockMvc.perform(post("/posts/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "id": 1,
                                   "content": "post",
                                   "userId": 1
                                 }
                                 """))
                 .andExpect(status().isCreated())
-                .andExpect(content().string("post is done"));
+                .andExpect(content().json("""
+                        {"content":"post","userId":1}
+                        """));
 
         verify(createPostUseCase).execute(argThat(post ->
-                post.getContent().equals("post") && post.getUserId() == 1)
+                post.getContent().equals("post") && post.getUserId() == 1),
+                eq(currentUser)
         );
     }
 
     @Test
     void getPostReturnsOk() throws Exception {
-        Post post = new Post(7, "hello", 1);
+        Post post = new Post("hello", 1);
         when(getPostsUseCase.execute(0, 1)).thenReturn(List.of(post));
         mockMvc.perform(get("/posts?page=0&size=1"))
                 .andExpect(status().isOk())
@@ -80,48 +123,46 @@ class PostsControllerTests {
     }
 
     @Test
-    void updatePostReturnsOk() throws Exception {
-        Post updated = new Post(7, "goodbye", 1);
+    void updatePostUsesPostIdAndCurrentUser() throws Exception {
+        PostDto postDto = new PostDto("goodbye", 1);
+        when(updatePostUseCase.execute(1L, postDto, currentUser)).thenReturn(postDto);
+
         mockMvc.perform(put("/posts/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {
-                                          "id": 7,
-                                          "content": "goodbye",
-                                          "userId": 1
-                                }
+                                {"content":"goodbye","userId":1}
                                 """))
                 .andExpect(status().isOk());
-        verify(updatePostUseCase).execute(argThat(post ->
-                        post.getContent().equals("goodbye") && post.getUserId() == 1
-                )
-        );
+
+        verify(updatePostUseCase).execute(eq(1L),
+                argThat(requestDto -> requestDto.getContent().equals("goodbye")),
+                eq(currentUser));
     }
 
     @Test
     void deletePostReturnsOk() throws Exception {
-        mockMvc.perform(delete("/posts/1/7"))
+        mockMvc.perform(delete("/posts/7"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("post deleted"));
-        verify(deletePostUseCase).execute(1, 7);
+        verify(deletePostUseCase).execute(currentUser, 7L);
     }
 
     @Test
     void commentPostReturnCreated() throws Exception {
-        mockMvc.perform(post("/posts/1/7/comment")
+        mockMvc.perform(post("/posts/7/comment")
                         .contentType(MediaType.TEXT_PLAIN)
                         .content("hello"))
                 .andExpect(status().isCreated())
                 .andExpect(content().string("commented"));
-        verify(commentPostUseCase).execute(7, "hello", 1);
+        verify(commentPostUseCase).execute(7, "hello", currentUser);
     }
 
     @Test
     void likePostReturnCreated() throws Exception {
-        mockMvc.perform(post("/posts/1/7/like"))
+        mockMvc.perform(post("/posts/7/like"))
                 .andExpect(status().isCreated())
                 .andExpect(content().string("liked"));
-        verify(likePostUseCase).execute(7, 1);
+        verify(likePostUseCase).execute(7, currentUser);
 
     }
 

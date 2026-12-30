@@ -1,19 +1,27 @@
 package com.proj.Facebook.usecases;
 
-import com.proj.Facebook.entity.Post;
+import com.proj.Facebook.entity.Users;
 import com.proj.Facebook.repo.PostRepo;
-import com.proj.Facebook.usecases.CreatePostUseCase;
+import com.proj.Facebook.repo.UserRepo;
+import com.proj.Facebook.controller.dto.PostDto;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import java.util.Optional;
 
 @ExtendWith(MockitoExtension.class)
 public class CreatePostUseCaseTest {
     @Mock
     private PostRepo repo;
+
+    @Mock
+    private UserRepo userRepo;
 
     @InjectMocks
     private CreatePostUseCase createPostUseCase;
@@ -21,11 +29,19 @@ public class CreatePostUseCaseTest {
     @Test
     void createPostUseCaseTest() {
 
-        Post post = new Post(1, "post", 2);
+        UserDetails currentUser = User.withUsername("owner").password("pw").roles("USER").build();
+        PostDto request = new PostDto("post", 999);
+        PostDto expectedResponse = new PostDto("post", 2);
 
-        createPostUseCase.execute(post);
+        Mockito.when(userRepo.getUserByUsername("owner"))
+                .thenReturn(Optional.of(new Users(2L, "owner", "pw")));
 
-        Mockito.verify(repo).makePost(post);
+        PostDto response = createPostUseCase.execute(request, currentUser);
+
+        Mockito.verify(repo).makePost(Mockito.argThat(post ->
+                post.getContent().equals("post") && post.getUserId() == 2));
+        org.junit.jupiter.api.Assertions.assertEquals(expectedResponse.getContent(), response.getContent());
+        org.junit.jupiter.api.Assertions.assertEquals(expectedResponse.getUserId(), response.getUserId());
     }
 
 }

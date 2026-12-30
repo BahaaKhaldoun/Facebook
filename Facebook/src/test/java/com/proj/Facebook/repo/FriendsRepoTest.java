@@ -44,13 +44,14 @@ class FriendsRepoTest {
     }
 
     @Test
-    void addFriendCreatesPendingRequestAndReturnsSender() {
+    void addFriendCreatesPendingRequestAndReturnsFriendRequestId() {
         insertUser(1, "alice");
         insertUser(2, "bob");
 
-        UsersDto result = repo.addFriend(1, 2);
+        long result = repo.addFriend(1, 2);
 
-        assertThat(result).isEqualTo(new UsersDto(1, "alice"));
+        assertThat(result).isEqualTo(jdbcTemplate.queryForObject(
+                "SELECT id FROM friends WHERE sender_id = 1 AND receiver_id = 2", Long.class));
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT request_status FROM friends WHERE sender_id = 1 AND receiver_id = 2", String.class))
                 .isEqualTo("PENDING");
@@ -62,9 +63,10 @@ class FriendsRepoTest {
         insertUser(2, "bob");
         jdbcTemplate.update("INSERT INTO friends(sender_id, receiver_id, request_status) VALUES (1, 2, 'PENDING')");
 
-        UsersDto result = repo.acceptFriendRequest(2, 1);
+        long result = repo.acceptFriendRequest(2, 1);
 
-        assertThat(result).isEqualTo(new UsersDto(1, "alice"));
+        assertThat(result).isEqualTo(jdbcTemplate.queryForObject(
+                "SELECT id FROM friends WHERE sender_id = 1 AND receiver_id = 2", Long.class));
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT request_status FROM friends WHERE sender_id = 1 AND receiver_id = 2", String.class))
                 .isEqualTo("ACCEPTED");
