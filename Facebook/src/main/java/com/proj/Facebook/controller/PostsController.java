@@ -21,6 +21,7 @@ public class PostsController {
     private final DeletePostUseCase deletePostUseCase;
     private final LikePostUseCase likePostUseCase;
     private final CommentPostUseCase commentPostUseCase;
+
     public PostsController(GetPostsUseCase getPostsUseCase, CreatePostUseCase createPostUseCase, UpdatePostUseCase updatePostUseCase, DeletePostUseCase deletePostUseCase, LikePostUseCase likePostUseCase, CommentPostUseCase commentPostUseCase) {
         this.getPostsUseCase = getPostsUseCase;
         this.createPostUseCase = createPostUseCase;
@@ -29,26 +30,28 @@ public class PostsController {
         this.likePostUseCase = likePostUseCase;
         this.commentPostUseCase = commentPostUseCase;
     }
+
     @GetMapping("")
     public ResponseEntity<List<PostDto>> getPosts(@RequestParam int page, @RequestParam int size) {
 
         List<PostDto> list = new ArrayList<>();
 
         for (Post p : getPostsUseCase.execute(page, size))
-            list.add(new PostDto(p.getContent(), p.getUserId()));
+            list.add(new PostDto(p.getContent(), p.getUserId(),p.getImageUrl()));
 
         return new ResponseEntity<>(list, HttpStatus.OK);
     }
 
     @PostMapping("/{add}")
-    public ResponseEntity<PostDto> createPost(@RequestBody PostDto postDto ,@AuthenticationPrincipal UserDetails currentUser) {
+    public ResponseEntity<PostDto> createPost(@RequestBody PostDto postDto, @AuthenticationPrincipal UserDetails currentUser) {
 
-            return new ResponseEntity<>(createPostUseCase.execute(postDto,currentUser), HttpStatus.CREATED);
+        return new ResponseEntity<>(createPostUseCase.execute(postDto, currentUser), HttpStatus.CREATED);
     }
-    @PutMapping("/{postId}")
-    public ResponseEntity<PostDto> updatePost(@RequestBody PostDto postDto, @PathVariable long postId , @AuthenticationPrincipal UserDetails currentUser) {
 
-        return new ResponseEntity<>(updatePostUseCase.execute(postId,postDto,currentUser),HttpStatus.OK);
+    @PutMapping("/{postId}")
+    public ResponseEntity<PostDto> updatePost(@RequestBody PostDto postDto, @PathVariable long postId, @AuthenticationPrincipal UserDetails currentUser) {
+
+        return new ResponseEntity<>(updatePostUseCase.execute(postId, postDto, currentUser), HttpStatus.OK);
     }
 
     @DeleteMapping("/{post_id}")
@@ -68,7 +71,7 @@ public class PostsController {
     }
 
     @PostMapping("/{post_id}/comment")
-    public ResponseEntity<String> commentPost(@AuthenticationPrincipal UserDetails currentUser , @PathVariable long post_id, @RequestBody String chat) {
+    public ResponseEntity<String> commentPost(@AuthenticationPrincipal UserDetails currentUser, @PathVariable long post_id, @RequestBody String chat) {
 
         commentPostUseCase.execute(post_id, chat, currentUser);
 

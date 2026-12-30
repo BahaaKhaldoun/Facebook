@@ -30,8 +30,8 @@ public class CreatePostUseCaseTest {
     void createPostUseCaseTest() {
 
         UserDetails currentUser = User.withUsername("owner").password("pw").roles("USER").build();
-        PostDto request = new PostDto("post", 999);
-        PostDto expectedResponse = new PostDto("post", 2);
+        PostDto request = new PostDto("post", 999, "https://example.test/post-image.jpg");
+        PostDto expectedResponse = new PostDto("post", 2, "https://example.test/post-image.jpg");
 
         Mockito.when(userRepo.getUserByUsername("owner"))
                 .thenReturn(Optional.of(new Users(2L, "owner", "pw")));
@@ -39,9 +39,12 @@ public class CreatePostUseCaseTest {
         PostDto response = createPostUseCase.execute(request, currentUser);
 
         Mockito.verify(repo).makePost(Mockito.argThat(post ->
-                post.getContent().equals("post") && post.getUserId() == 2));
+                post.getContent().equals("post")
+                        && post.getUserId() == 2
+                        && post.getImageUrl().equals("https://example.test/post-image.jpg")));
         org.junit.jupiter.api.Assertions.assertEquals(expectedResponse.getContent(), response.getContent());
         org.junit.jupiter.api.Assertions.assertEquals(expectedResponse.getUserId(), response.getUserId());
+        org.junit.jupiter.api.Assertions.assertEquals(expectedResponse.getImageUrl(), response.getImageUrl());
     }
 
 }

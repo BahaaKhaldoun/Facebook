@@ -25,6 +25,8 @@ public class UpdatePostUseCase {
 
         post.setContent(postDto.getContent());
 
+        post.setImageUrl(postDto.getImageUrl());
+
         Users User = userRepo.getUserByUsername(currentUser.getUsername()).orElseThrow();
 
         if (post.getUserId()!=User.getId()) {
@@ -33,7 +35,7 @@ public class UpdatePostUseCase {
 
         postRepo.updatePost(post);
 
-        return new PostDto(post.getContent(),post.getUserId());
+        return new PostDto(post.getContent(),post.getUserId(),post.getImageUrl());
 
     }
 }

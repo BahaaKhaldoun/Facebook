@@ -23,36 +23,39 @@ public class PostRepoTest {
 
     @Test
     void getPostsTest() {
-        Post p = new Post(1L, "hi", 1L);
+        Post p = new Post(1L, "hi", 1L, "https://example.test/list-image.jpg");
         jdbcTemplate.update("INSERT INTO users(id,username,password) VALUES(?,?,?)", 1, "bahaa", "bahaa");
-        jdbcTemplate.update("INSERT INTO posts(id,content,user_id) VALUES(?,?,?)", p.getId(), p.getContent(), p.getUserId());
+        jdbcTemplate.update("INSERT INTO posts(id,content,user_id,image_url) VALUES(?,?,?,?)", p.getId(), p.getContent(), p.getUserId(), p.getImageUrl());
         List<Post> list = repo.getPosts(0, 1);
         Assertions.assertThat(list).hasSize(1);
         Assertions.assertThat(list.getFirst().getId()).isEqualTo(p.getId());
         Assertions.assertThat(list.getFirst().getContent()).isEqualTo(p.getContent());
+        Assertions.assertThat(list.getFirst().getImageUrl()).isEqualTo(p.getImageUrl());
     }
 
     @Test
     void getPostByIdTest() {
         jdbcTemplate.update("INSERT INTO users(id,username,password) VALUES(?,?,?)", 1, "bahaa", "bahaa");
-        jdbcTemplate.update("INSERT INTO posts(id,content,user_id) VALUES(?,?,?)", 7, "hello", 1);
+        jdbcTemplate.update("INSERT INTO posts(id,content,user_id,image_url) VALUES(?,?,?,?)", 7, "hello", 1, "https://example.test/single-image.jpg");
 
         Post post = repo.getPostById(7L);
 
         Assertions.assertThat(post.getId()).isEqualTo(7L);
         Assertions.assertThat(post.getContent()).isEqualTo("hello");
         Assertions.assertThat(post.getUserId()).isEqualTo(1L);
+        Assertions.assertThat(post.getImageUrl()).isEqualTo("https://example.test/single-image.jpg");
     }
 
     @Test
     void makePostTest() {
-        Post p = new Post("hi", 1L);
+        Post p = new Post("hi", 1L, "https://example.test/create-image.jpg");
         jdbcTemplate.update("INSERT INTO users(id,username,password) VALUES(?,?,?)", 1, "bahaa", "bahaa");
         repo.makePost(p);
         List<Post> list = repo.getPosts(0, 1);
         Assertions.assertThat(list).hasSize(1);
         Assertions.assertThat(list.getFirst().getContent()).isEqualTo("hi");
         Assertions.assertThat(list.getFirst().getUserId()).isEqualTo(1L);
+        Assertions.assertThat(list.getFirst().getImageUrl()).isEqualTo(p.getImageUrl());
 
     }
 
@@ -67,12 +70,13 @@ public class PostRepoTest {
 
     @Test
     void updatePost() {
-        Post p = new Post(1L, "hi", 1L);
+        Post p = new Post(1L, "hi", 1L, "https://example.test/old-image.jpg");
         jdbcTemplate.update("INSERT INTO users(id,username,password) VALUES(?,?,?)", 1, "bahaa", "bahaa");
-        jdbcTemplate.update("INSERT INTO posts(id,content,user_id) VALUES(?,?,?)", 1, "hi", 1);
-        Post updatedPost = new Post(1L, "hello", 1L);
+        jdbcTemplate.update("INSERT INTO posts(id,content,user_id,image_url) VALUES(?,?,?,?)", 1, "hi", 1, p.getImageUrl());
+        Post updatedPost = new Post(1L, "hello", 1L, "https://example.test/updated-image.jpg");
         repo.updatePost(updatedPost);
         Assertions.assertThat(repo.getPosts(0, 1).getFirst().getContent()).isEqualTo(updatedPost.getContent());
+        Assertions.assertThat(repo.getPostById(1L).getImageUrl()).isEqualTo(updatedPost.getImageUrl());
     }
 
 }

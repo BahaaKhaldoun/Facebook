@@ -28,15 +28,15 @@ public class SqlPostRepo implements PostRepo {
                 """;
 
         return jdbcTemplate.query(sql, (rs, RowNum) -> new Post(
-                rs.getLong("id"), rs.getString("content"), rs.getLong("user_id")), size, offset);
+                rs.getLong("id"), rs.getString("content"), rs.getLong("user_id"),rs.getString("image_url")), size, offset);
     }
 
     @Override
     public Post getPostById(long postId) {
-        String sql = "SELECT id, content, user_id FROM posts WHERE id = ?";
+        String sql = "SELECT id, content, user_id ,image_url FROM posts WHERE id = ?";
         return jdbcTemplate.queryForObject(sql,
                 (rs, rowNum) -> new Post(
-                        rs.getLong("id"), rs.getString("content"), rs.getLong("user_id")),
+                        rs.getLong("id"), rs.getString("content"), rs.getLong("user_id"),rs.getString("image_url")),
                 postId);
     }
 
@@ -45,11 +45,11 @@ public class SqlPostRepo implements PostRepo {
 
         try {
             String sql = """
-                    INSERT INTO posts(content,user_id)
-                    VALUES(?,?)
+                    INSERT INTO posts(content,user_id,image_url)
+                    VALUES(?,?,?)
                     """;
 
-            jdbcTemplate.update(sql, post.getContent(), post.getUserId());
+            jdbcTemplate.update(sql, post.getContent(), post.getUserId(),post.getImageUrl());
 
             return post;
 
@@ -65,13 +65,13 @@ public class SqlPostRepo implements PostRepo {
             String sql = """
                     UPDATE posts
                     SET
-                    id=? ,content=?,user_id=?
+                    id=? ,content=?,user_id=?,image_url=?
                     WHERE id=?
                     """;
 
             long id = post.getId();
 
-            jdbcTemplate.update(sql, id, post.getContent(), post.getUserId(), id);
+            jdbcTemplate.update(sql, id, post.getContent(), post.getUserId(),post.getImageUrl(), id);
 
             return post;
 

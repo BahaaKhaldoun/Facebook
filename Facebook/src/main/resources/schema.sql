@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS posts(
 id BIGSERIAL PRIMARY KEY,
 content TEXT NOT NULL,
 user_id BIGINT NOT NULL,
+image_url TEXT,
 FOREIGN KEY (user_id) REFERENCES users(id)
 );
 CREATE TABLE IF NOT EXISTS comments(

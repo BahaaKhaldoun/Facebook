@@ -30,23 +30,25 @@ public class UpdatePostUseCaseTest {
 
     @Test
     void updatePostUseCaseTest() {
-        Post p = new Post(1L, "", 1L);
-        PostDto postDto = new PostDto("updated", 1);
+        Post p = new Post(1L, "", 1L, "https://example.test/old-image.jpg");
+        PostDto postDto = new PostDto("updated", 1, "https://example.test/new-image.jpg");
         UserDetails currentUser = User.withUsername("owner").password("pw").roles("USER").build();
 
         when(repo.getPostById(1L)).thenReturn(p);
         when(userRepo.getUserByUsername("owner")).thenReturn(java.util.Optional.of(new Users(1L, "owner", "pw")));
         when(repo.updatePost(p)).thenReturn(p);
 
-        updatePostUseCase.execute(1L, postDto, currentUser);
+        PostDto response = updatePostUseCase.execute(1L, postDto, currentUser);
 
         verify(repo, times(1)).getPostById(1L);
         verify(repo, times(1)).updatePost(p);
+        org.junit.jupiter.api.Assertions.assertEquals("https://example.test/new-image.jpg", p.getImageUrl());
+        org.junit.jupiter.api.Assertions.assertEquals("https://example.test/new-image.jpg", response.getImageUrl());
     }
 
     @Test
     void rejectsUpdateFromNonOwner() {
-        Post p = new Post(1L, "original", 1L);
+        Post p = new Post(1L, "original", 1L, "https://example.test/image.jpg");
         PostDto postDto = new PostDto("updated", 1);
         UserDetails currentUser = User.withUsername("other").password("pw").roles("USER").build();
 

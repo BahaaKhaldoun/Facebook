@@ -24,10 +24,10 @@ public class CreatePostUseCase {
 
         long user_id = user.getId();
 
-        Post newPost = new Post(postDto.getContent(),user_id);
+        Post newPost = new Post(postDto.getContent(),user_id,postDto.getImageUrl());
 
         postRepo.makePost(newPost);
 
-        return new PostDto(newPost.getContent(),newPost.getUserId());
+        return new PostDto(newPost.getContent(),newPost.getUserId(),newPost.getImageUrl());
     }
 }

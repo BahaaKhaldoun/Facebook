@@ -83,8 +83,9 @@ class PostsControllerTests {
 
     @Test
     void createPostReturnsCreated() throws Exception {
-        PostDto response = new PostDto("post", 1);
-        when(createPostUseCase.execute(argThat(post -> post.getContent().equals("post")), eq(currentUser)))
+        PostDto response = new PostDto("post", 1, "https://example.test/post-image.jpg");
+        when(createPostUseCase.execute(argThat(post -> post.getContent().equals("post")
+                        && post.getImageUrl().equals("https://example.test/post-image.jpg")), eq(currentUser)))
                 .thenReturn(response);
 
         mockMvc.perform(post("/posts/1")
@@ -92,23 +93,26 @@ class PostsControllerTests {
                         .content("""
                                 {
                                   "content": "post",
-                                  "userId": 1
+                                  "userId": 1,
+                                  "imageUrl": "https://example.test/post-image.jpg"
                                 }
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(content().json("""
-                        {"content":"post","userId":1}
+                        {"content":"post","userId":1,"imageUrl":"https://example.test/post-image.jpg"}
                         """));
 
         verify(createPostUseCase).execute(argThat(post ->
-                post.getContent().equals("post") && post.getUserId() == 1),
+                post.getContent().equals("post")
+                        && post.getUserId() == 1
+                        && post.getImageUrl().equals("https://example.test/post-image.jpg")),
                 eq(currentUser)
         );
     }
 
     @Test
     void getPostReturnsOk() throws Exception {
-        Post post = new Post("hello", 1);
+        Post post = new Post("hello", 1, "https://example.test/feed-image.jpg");
         when(getPostsUseCase.execute(0, 1)).thenReturn(List.of(post));
         mockMvc.perform(get("/posts?page=0&size=1"))
                 .andExpect(status().isOk())
@@ -116,7 +120,8 @@ class PostsControllerTests {
                         """
                                 [{
                                 "content" : 'hello',
-                                "userId" : 1
+                                "userId" : 1,
+                                "imageUrl" : 'https://example.test/feed-image.jpg'
                                 }]
                                 """));
         verify(getPostsUseCase).execute(0, 1);
@@ -124,15 +129,21 @@ class PostsControllerTests {
 
     @Test
     void updatePostUsesPostIdAndCurrentUser() throws Exception {
-        PostDto postDto = new PostDto("goodbye", 1);
-        when(updatePostUseCase.execute(1L, postDto, currentUser)).thenReturn(postDto);
+        PostDto postDto = new PostDto("goodbye", 1, "https://example.test/updated-image.jpg");
+        when(updatePostUseCase.execute(eq(1L), argThat(requestDto ->
+                requestDto.getContent().equals("goodbye")
+                        && requestDto.getImageUrl().equals("https://example.test/updated-image.jpg")), eq(currentUser)))
+                .thenReturn(postDto);
 
         mockMvc.perform(put("/posts/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"content":"goodbye","userId":1}
+                                {"content":"goodbye","userId":1,"imageUrl":"https://example.test/updated-image.jpg"}
                                 """))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(content().json("""
+                        {"content":"goodbye","userId":1,"imageUrl":"https://example.test/updated-image.jpg"}
+                        """));
 
         verify(updatePostUseCase).execute(eq(1L),
                 argThat(requestDto -> requestDto.getContent().equals("goodbye")),
